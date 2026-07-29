@@ -138,7 +138,7 @@
         <span id="dc-status-text">Прием обращений открыт</span>
     </div>
 
-    <img class="mvd-logo" src="https://wikimedia.org" alt="Герб МВД России">
+    <img class="mvd-logo" src="https://postimg.cc" alt="Герб МВД России">
     <h1>Главное управление собственной безопасности</h1>
     <p>Официальный интерактивный портал • ГУ МВД России по г. Санкт-Петербургу и Ленинградской области</p>
     <div class="chief-badge">Руководитель ГУ УСБ: <strong id="display-chief">Загрузка информации...</strong></div>
@@ -309,25 +309,30 @@
 </div>
 
 <script>
-    // Первичные данные в памяти браузера при первом запуске сайта
-    if(!localStorage.getItem('db_chief')) localStorage.setItem('db_chief', 'Полковник полиции Собянин С.А.');
+    // Инициализация базы данных с полностью вымышленными RP-адресами
+    if(!localStorage.getItem('db_chief')) localStorage.setItem('db_chief', 'Генерал-майор полиции Игрового Округа Игнатьев А.Е.');
     if(!localStorage.getItem('db_dc_status')) localStorage.setItem('db_dc_status', 'open');
     if(!localStorage.getItem('db_news')) localStorage.setItem('db_news', JSON.stringify([]));
-    if(!localStorage.getItem('db_wanted')) localStorage.setItem('db_wanted', JSON.stringify([{name:"Капитан полиции Соколов А.В.", reason:"Ст. 244 УК РФ"}]));
+    if(!localStorage.getItem('db_wanted')) localStorage.setItem('db_wanted', JSON.stringify([{name:"Игрок Vasya_Pupkin", reason:"Нарушение устава фракции, Блат [ROBLOX RP]"}]));
     if(!localStorage.getItem('db_civils')) localStorage.setItem('db_civils', JSON.stringify([]));
     if(!localStorage.getItem('db_evidence')) localStorage.setItem('db_evidence', JSON.stringify([]));
     
-    // Главный аккаунт владельца (Начальник Управления)
+    // ВНЕСЕН ВАШ НОВЫЙ ЛИЧНЫЙ ДОСТУП ИЗ ЗАПРОСА
     if(!localStorage.getItem('db_users')) {
         localStorage.setItem('db_users', JSON.stringify([
-            {username: "Glavniy_Usb", pass: "MolokoPepsiKolaViskiKolaKorolevaTanspola", rank: "Начальник Управления собственной безопасности", role: "chief"}
+            {username: "IgnatebaAE", pass: "USBMVD_78_2026", rank: "Начальник Управления собственной безопасности [Основатель]", role: "chief"}
         ]));
     }
 
     let activeUser = null;
 
-    // Запуск сайта и проверка режимов Дежурной части
     window.onload = function() {
+        // Добавлаfunction logout()яем строгий юридический RP-дисклеймер на саму страницу при загрузке
+        const disclaimer = document.createElement('div');
+        disclaimer.style.cssText = "background:rgba(239,68,68,0.15); border:1px solid #ef4444; padding:10px; text-align:center; color:#fff; font-size:12px; font-weight:bold; letter-spacing:1px; margin-bottom:15px; border-radius:6px;";
+        disclaimer.innerText = "ВНИМАНИЕ: ДАННЫЙ ПОРТАЛ ЯВЛЯЕТСЯ ВЫМЫШЛЕННЫМ И СОЗДАН ИСКЛЮЧИТЕЛЬНО ДЛЯ ИГРОВЫХ ЦЕЛЕЙ (РОЛЕПЛЕЙ СЕРВЕРА ROBLOX / PROVINCE RP). САЙТ НЕ ИМЕЕТ ОТНОШЕНИЯ К РЕАЛЬНЫМ ВЕДОМСТВАМ МВД РФ.";
+        document.body.insertBefore(disclaimer, document.body.firstChild);
+
         renderAll();
         applyDcStatus(localStorage.getItem('db_dc_status'));
     };
@@ -438,10 +443,9 @@
     }
 
     // Выход сотрудника из учетной записи
-    function logout() {
+        function logout() {
         activeUser = null;
         document.getElementById('login-form').style.display = 'block';
-        document.getElementById('logout-btn').style.none = 'none'; // Исправлено для предотвращения зависаний
         document.getElementById('logout-btn').style.display = 'none';
         document.getElementById('chief-panel').style.display = 'none';
         document.getElementById('auth-status-text').innerText = 'Статус доступа: Гражданское лицо';
@@ -451,16 +455,15 @@
         renderAll();
     }
 
-    // Внесение новых подчиненных в базу паролей
     function registerEmployee() {
         const name = document.getElementById('reg-name').value.trim();
         const rank = document.getElementById('reg-rank').value;
         const pass = document.getElementById('reg-pass').value.trim();
 
-        if(!name || !pass) return alert('Ошибка заполнения личной карточки офицера!');
+        if(!name || !pass) return alert('Ошибка создания! Введите ник и игровой пароль.');
 
         const users = JSON.parse(localStorage.getItem('db_users'));
-        if(users.some(x => x.username === name)) return alert('Данное лицо уже числится в штате ведомства!');
+        if(users.some(x => x.username === name)) return alert('Данный аккаунт уже внесен в базу фракции!');
 
         users.push({username: name, pass: pass, rank: rank, role: "employee"});
         localStorage.setItem('db_users', JSON.stringify(users));
@@ -468,18 +471,17 @@
         document.getElementById('reg-name').value = '';
         document.getElementById('reg-pass').value = '';
         renderAll();
-        alert(`Служебный аккаунт для офицера ${name} успешно создан.`);
+        alert(`Игровой аккаунт сотрудника ${name} успешно создан.`);
     }
 
-    // Публикация нового пресс-релиза
     function createPost() {
         const title = document.getElementById('post-title').value.trim();
         const text = document.getElementById('post-text').value.trim();
         const media = document.getElementById('post-media').value.trim();
-        if(!title || !text) return alert('Поля заголовка и текста обязательны к заполнению!');
+        if(!title || !text) return alert('Поля обязательны к заполнению!');
 
         const news = JSON.parse(localStorage.getItem('db_news'));
-        const authorSignature = `${activeUser.rank} полиции ${activeUser.username}`;
+        const authorSignature = `${activeUser.username} (${activeUser.rank})`;
 
         news.unshift({title, text, media, author: authorSignature, date: new Date().toLocaleDateString()});
         localStorage.setItem('db_news', JSON.stringify(news));
@@ -488,10 +490,9 @@
         document.getElementById('post-text').value = '';
         document.getElementById('post-media').value = '';
         renderAll();
-        alert('Пресс-релиз утвержден и опубликован.');
+        alert('Игровая сводка опубликована.');
     }
 
-    // Подача официального обращения гражданином
     function submitCivilForm() {
         const type = document.getElementById('civ-type').value;
         const fio = document.getElementById('civ-fio').value.trim();
@@ -499,7 +500,7 @@
         const text = document.getElementById('civ-text').value.trim();
         const proof = document.getElementById('civ-proof').value.trim();
 
-        if(!fio || !text || !contact) return alert('Пожалуйста, заполните ваши данные и суть проблемы!');
+        if(!fio || !text || !contact) return alert('Пожалуйста, заполните ваш игровой ник и суть заявления!');
 
         const civs = JSON.parse(localStorage.getItem('db_civils'));
         civs.unshift({type, fio, contact, text, proof});
@@ -510,20 +511,19 @@
         document.getElementById('civ-text').value = '';
         document.getElementById('civ-proof').value = '';
         renderAll();
-        alert('Ваше обращение принято информационной системой.');
+        alert('Заявление отправлено в дежурную часть игрового сервера.');
     }
 
-    // Ведение уголовных дел
     function addEvidence() {
         const caseName = document.getElementById('ev-case').value.trim();
         const status = document.getElementById('ev-status').value;
         const desc = document.getElementById('ev-desc').value.trim();
         const link = document.getElementById('ev-link').value.trim();
 
-        if(!caseName || !desc) return alert('Заполните номер уголовного дела и фабулу происшествия!');
+        if(!caseName || !desc) return alert('Заполните данные следственного дела!');
 
         const evs = JSON.parse(localStorage.getItem('db_evidence'));
-        const authorSignature = `${activeUser.rank} ${activeUser.username}`;
+        const authorSignature = `${activeUser.username} [${activeUser.rank}]`;
         
         evs.unshift({case: caseName, status, desc, link, by: authorSignature});
         localStorage.setItem('db_evidence', JSON.stringify(evs));
@@ -532,15 +532,14 @@
         document.getElementById('ev-desc').value = '';
         document.getElementById('ev-link').value = '';
         renderAll();
-        alert('Материалы следствия запечатаны.');
+        alert('Игровые улики запечатаны в архив.');
     }
 
-    // Переключение пультов ДЧ
     function changeDcStatus() {
         const status = document.getElementById('dc-status-select').value;
         localStorage.setItem('db_dc_status', status);
         applyDcStatus(status);
-        alert('Оперативный режим Дежурной Части изменен.');
+        alert('Оперативный режим фракции успешно изменен.');
     }
 
     function applyDcStatus(status) {
@@ -550,25 +549,24 @@
 
         if(status === 'open') {
             dot.style.backgroundColor = 'var(--success-green)';
-            text.innerText = 'Прием обращений открыт';
+            text.innerText = 'Прием обращений [ИГРА]';
             block.style.borderColor = 'var(--success-green)';
             block.style.boxShadow = 'var(--success-glow)';
         } else if(status === 'fortress') {
             dot.style.backgroundColor = '#f59e0b';
-            text.innerText = 'Введен план «Крепость»';
+            text.innerText = 'План «Крепость» [ФРАКЦИЯ]';
             block.style.borderColor = '#f59e0b';
             block.style.boxShadow = '0 0 20px rgba(245,158,11,0.4)';
         } else if(status === 'emergency') {
             dot.style.backgroundColor = 'var(--alert-red)';
-            text.innerText = 'Введен режим ЧС (Секретно)';
+            text.innerText = 'Режим ЧС на сервере';
             block.style.borderColor = 'var(--alert-red)';
             block.style.boxShadow = 'var(--alert-glow)';
         }
     }
 
-    // Удаление записей
     function deleteItem(dbKey, index) {
-        if(!confirm('Вы подтверждаете удаление?')) return;
+        if(!confirm('Подтверждаете удаление игровой записи?')) return;
         const data = JSON.parse(localStorage.getItem(dbKey));
         data.splice(index, 1);
         localStorage.setItem(dbKey, JSON.stringify(data));
@@ -578,13 +576,12 @@
     function changeChiefName() {
         const name = document.getElementById('new-chief-name').value.trim();
         if(!name) return;
-        localStorage.setItem('db_chief', name);
+        localStorage.setItem('db_chief', name + ' [Игровой сервер]');
         document.getElementById('new-chief-name').value = '';
         renderAll();
-        alert('Реестр руководителей обновлен.');
+        alert('Данные лидера фракции обновлены.');
     }
 
-    // Внесение карточки подозреваемого
     function createWanted() {
         const name = document.getElementById('wanted-name').value.trim();
         const reason = document.getElementById('wanted-reason').value.trim();
@@ -597,7 +594,7 @@
         document.getElementById('wanted-name').value = '';
         document.getElementById('wanted-reason').value = '';
         renderAll();
-        alert('Карточка подозреваемого добавлена.');
+        alert('Нарушитель занесен в список фракционного розыска.');
     }
 
     function switchTab(tabId, btn) {
